@@ -700,3 +700,7 @@ body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; ove
   .tax-toggle__btn { min-height: 44px; }
   .hint { margin: 4px; }
 }
+
+/* ---------- No double-tap zoom ----------
+   Fast taps on keys never zoom the page; pinch-to-zoom still works. */
+html, body, button, a, input, label { touch-action: manipulation; }

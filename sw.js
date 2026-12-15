@@ -1,6 +1,6 @@
 // Yuki Yen service worker: cache every app file so it works offline,
 // including in airplane mode on a plane. All paths are relative.
-const CACHE = 'yuki-yen-v8';
+const CACHE = 'yuki-yen-v9';
 
 const APP_FILES = [
   './',
