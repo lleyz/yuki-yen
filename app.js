@@ -20,6 +20,7 @@ const state = {
   rateText: '',        // rate being typed, as text
   editingRate: false,
   justAdded: null,     // { yen, shopName } after a successful add
+  switchedTo: null,    // shop name just picked on the Receipts tab
   expanded: new Set(),  // shop ids whose item list is open
 };
 
@@ -185,6 +186,9 @@ function hintText() {
     return `Added ${formatYen(state.justAdded.yen)} (before tax) to ${state.justAdded.shopName} ✓`;
   }
   const price = priceValue();
+  if (price === 0 && state.switchedTo) {
+    return `Now adding to ${state.switchedTo}. Type a price, then tap + Receipt.`;
+  }
   if (price > 0) {
     const pre = preTaxYen(price, state.taxMode);
     if (pre >= REFUND_MIN_YEN) {
@@ -251,10 +255,15 @@ function renderReceipts() {
     addBtn.className = 'shop__btn';
     const isActive = shop.id === state.activeShopId;
     addBtn.textContent = isActive ? 'Adding here' : 'Add here';
+    addBtn.classList.toggle('is-on', isActive);
+    addBtn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    addBtn.setAttribute('aria-label', `Add prices to ${shop.name}`);
     addBtn.addEventListener('click', () => {
+      // Pick this shop, then go straight to the keypad to add a price.
       state.activeShopId = shop.id;
-      save();
-      render();
+      state.justAdded = null;
+      state.switchedTo = shop.name;
+      showTab('convert');
     });
     actions.appendChild(addBtn);
 
@@ -449,6 +458,7 @@ function addReceipt() {
   shop.items.push(yen);
   state.digits = '';
   state.justAdded = { yen, shopName: shop.name };
+  state.switchedTo = null;
   save();
   render();
 }
