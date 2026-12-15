@@ -609,3 +609,44 @@ input { font: inherit; font-size: 16px; }
   flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px;
   background: transparent; color: #fff; font: inherit; font-size: 16px; cursor: pointer;
 }
+
+/* ---------- Fit any phone screen ----------
+   The Convert screen fills the space between header and tab bar:
+   keys grow on tall phones, and spacing tightens on short ones,
+   so the whole keypad is always visible without scrolling. */
+body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.sky-head { flex: none; }
+.main {
+  flex: 1; width: 100%; min-height: 0;
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column;
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+}
+#panel-convert:not([hidden]) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#panel-convert .keypad {
+  flex: 1 1 0; min-height: 200px; margin-top: auto;
+  grid-template-rows: repeat(4, minmax(44px, 72px)); align-content: end;
+}
+#panel-convert .key { height: auto; min-height: 44px; font-size: clamp(20px, 5.6vw, 26px); }
+
+@media (max-height: 760px) {
+  .sky-head { height: calc(112px + env(safe-area-inset-top, 0px)); }
+  .sky-head__scene svg { height: 112px; }
+  .main { padding-top: 10px; }
+  .card--price { padding: 12px 14px; }
+  .price__yen { font-size: 30px; min-height: 36px; margin: 2px 0 0; }
+  .divider { margin: 6px 0; }
+  .price__sgd { font-size: 42px; }
+  .tax-toggle { margin-top: 8px; }
+  .hint { margin: 6px 4px; min-height: 18px; }
+  #panel-convert .keypad { gap: 6px; }
+}
+
+@media (max-height: 680px) {
+  .sky-head { height: calc(100px + env(safe-area-inset-top, 0px)); }
+  .sky-head__scene svg { height: 100px; }
+  .sky-head__content { padding-top: 8px; }
+  .sky-head__title { font-size: 22px; margin-bottom: 6px; }
+  .price__sgd { font-size: 36px; }
+  .price__note { margin-top: 2px; }
+}
