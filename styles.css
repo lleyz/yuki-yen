@@ -589,3 +589,23 @@ input { font: inherit; font-size: 16px; }
 @media (min-width: 431px) {
   .sky-head__scene svg { height: 138px; }
 }
+
+/* ---------- Install tip ---------- */
+.install-tip {
+  position: fixed; left: 12px; right: 12px; z-index: 50;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 8px 10px 16px; border-radius: 18px;
+  background: #17324D; color: #fff; box-shadow: 0 6px 20px rgba(23,50,77,.25);
+}
+.install-tip[hidden] { display: none; }
+.install-tip__text { margin: 0; flex: 1; font-size: 14px; line-height: 1.4; }
+.install-tip__btn {
+  flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px;
+  background: #F27BA5; color: #17324D; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
+}
+.install-tip__btn[hidden] { display: none; }
+.install-tip__close {
+  flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px;
+  background: transparent; color: #fff; font: inherit; font-size: 16px; cursor: pointer;
+}

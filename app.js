@@ -549,3 +549,59 @@ function init() {
 }
 
 init();
+
+
+// ---------- Install tip ----------
+// Android Chrome: one-tap Install when the browser allows it, otherwise menu steps.
+// iPhone: Safari has no install button, so show Share > Add to Home Screen.
+(function installTip() {
+  const tip = document.getElementById('installTip');
+  if (!tip) return;
+  const text = document.getElementById('installText');
+  const btn = document.getElementById('installBtn');
+  const close = document.getElementById('installClose');
+  const KEY = 'yuki-yen/install-dismissed';
+  const installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let dismissed = false;
+  try { dismissed = localStorage.getItem(KEY) === '1'; } catch (e) { /* storage blocked */ }
+  if (installed || dismissed) return;
+
+  const ua = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let deferred = null;
+  const show = (msg, withButton) => {
+    text.textContent = msg;
+    btn.hidden = !withButton;
+    tip.hidden = false;
+  };
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferred = e;
+    show('Install Yuki Yen on your home screen so it works offline.', true);
+  });
+  window.addEventListener('appinstalled', () => { tip.hidden = true; });
+
+  btn.addEventListener('click', async () => {
+    if (!deferred) return;
+    deferred.prompt();
+    try { await deferred.userChoice; } catch (e) { /* ignore */ }
+    deferred = null;
+    tip.hidden = true;
+  });
+  close.addEventListener('click', () => {
+    tip.hidden = true;
+    try { localStorage.setItem(KEY, '1'); } catch (e) { /* storage blocked */ }
+  });
+
+  if (isIOS) {
+    const inSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|GSA/.test(ua);
+    show(inSafari
+      ? 'To install: tap Share, then Add to Home Screen.'
+      : 'To install: open this page in Safari, then tap Share › Add to Home Screen.', false);
+  } else {
+    setTimeout(() => {
+      if (!deferred && tip.hidden) show('To install: tap ⋮ in Chrome, then Add to Home screen › Install.', false);
+    }, 4000);
+  }
+})();
