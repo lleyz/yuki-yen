@@ -1,0 +1,591 @@
+/* Yuki Yen — all styling. Phone first: 360–430 px. */
+
+:root {
+  --bg: #EEF5FB;
+  --ink: #17324D;
+  --muted: #4A6580;
+  --blue: #2F5D8A;
+  --brand: #B8336A;
+  --brand-dark: #A82A42;
+  --pink: #FFC2D6;
+  --pink-lt: #FFB3CC;
+  --pink-deep: #F27BA5;
+  --pink-soft: #FDECEF;
+  --pink-line: #FFE0EA;
+  --green: #2F8A5B;
+  --green-dk: #1F6B44;
+  --gold: #F6C343;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN",
+    "Arial Rounded MT Bold", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font: inherit; color: inherit; cursor: pointer; }
+
+input { font: inherit; font-size: 16px; }
+
+/* ---------- Header ---------- */
+
+.sky-head {
+  position: relative;
+  height: calc(138px + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  background: var(--blue);
+  color: #fff;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.sky-head__scene {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  z-index: 0;
+}
+
+.sky-head__scene svg { display: block; width: 100%; height: 138px; }
+
+.sky-head__fall {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.flake, .coin {
+  position: absolute;
+  top: -12px;
+  left: var(--x, 50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: .9;
+  animation: fall var(--d, 11s) linear var(--delay, 0s) infinite;
+}
+
+.flake--petal { background: var(--pink-lt); border-radius: 60% 40%; }
+
+.coin {
+  width: 10px;
+  height: 10px;
+  background: var(--gold);
+  box-shadow: inset 0 0 0 1.5px #8A5A3C;
+}
+
+@keyframes fall {
+  0%   { transform: translate3d(0, -12px, 0) rotate(0deg); }
+  100% { transform: translate3d(6px, 150px, 0) rotate(220deg); }
+}
+
+.sky-head__content {
+  position: relative;
+  z-index: 2;
+  padding: 12px 16px 0;
+}
+
+.sky-head__title {
+  margin: 0 0 8px;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  text-shadow: 0 1px 0 rgba(23, 50, 77, .25);
+}
+
+.sky-head__jp { font-weight: 800; opacity: .92; }
+
+.rate-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--blue);
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 2px 0 rgba(23, 50, 77, .25);
+}
+
+.rate-pill:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(23, 50, 77, .25); }
+
+.rate-pill__icon { font-size: 13px; color: var(--brand); }
+
+.rate-pill.is-editing { background: var(--gold); color: var(--ink); }
+.rate-pill.is-editing .rate-pill__icon { color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .flake, .coin { animation: none; }
+}
+
+/* ---------- Layout ---------- */
+
+.main {
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 14px 14px calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
+.panel[hidden] { display: none; }
+
+.card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 16px;
+}
+
+.card--price {
+  border: 3px solid var(--pink);
+  border-radius: 24px;
+}
+
+/* ---------- Convert: price card ---------- */
+
+.price__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.price__label {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.price__actions { display: flex; gap: 8px; }
+
+.pill {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.pill--fill { background: var(--brand); color: #fff; }
+.pill--ghost { background: var(--pink-soft); color: var(--brand-dark); }
+.pill:disabled { opacity: .45; cursor: not-allowed; }
+
+.price__yen {
+  margin: 6px 0 2px;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  min-height: 44px;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.divider {
+  margin: 10px 0;
+  border: 0;
+  border-top: 2px dashed var(--pink-lt);
+}
+
+.price__sgd {
+  margin-top: 2px;
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--brand-dark);
+  letter-spacing: -.03em;
+  overflow-wrap: anywhere;
+}
+
+.price__note {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.price__note--rate { color: var(--brand-dark); font-weight: 800; }
+
+/* ---------- Convert: tax toggle ---------- */
+
+.tax-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.tax-toggle__btn {
+  min-height: 48px;
+  border: 2px solid var(--brand);
+  border-radius: 20px;
+  background: #fff;
+  color: var(--brand);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.tax-toggle__btn.is-on {
+  background: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+}
+
+.hint {
+  min-height: 34px;
+  margin: 12px 4px;
+  font-size: 13px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.hint.is-good { color: var(--green-dk); font-weight: 800; }
+
+/* ---------- Convert: keypad ---------- */
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.key {
+  height: 52px;
+  border: 0;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 800;
+  box-shadow: 0 4px 0 var(--pink-lt);
+}
+
+.key:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--pink-lt); }
+.key--alt, .key--ghost { font-size: 18px; }
+.key--ghost { color: var(--brand); }
+
+/* ---------- Receipts ---------- */
+
+.card--refund {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 84px;
+  background: var(--brand);
+  color: #fff;
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+.refund__title {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -.03em;
+}
+
+.refund__caption { margin-top: 2px; font-size: 13px; font-weight: 800; opacity: .95; }
+.refund__sub { margin-top: 4px; font-size: 13px; opacity: .9; }
+
+.refund__art {
+  position: absolute;
+  right: -6px;
+  bottom: 0;
+  width: 78px;
+  height: 78px;
+  opacity: .95;
+}
+
+.shop-list { display: grid; gap: 10px; margin-top: 12px; }
+
+.shop {
+  background: #fff;
+  border: 3px solid transparent;
+  border-radius: 20px;
+  padding: 14px 14px 12px;
+  text-align: left;
+}
+
+.shop.is-active { border-color: var(--brand); }
+
+.shop__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.shop__name {
+  font-size: 17px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.shop__date { margin-top: 1px; font-size: 13px; color: var(--muted); }
+.shop__meta { margin-top: 6px; font-size: 13px; color: var(--muted); }
+
+.shop__btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--brand);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.shop__btn.is-on { background: var(--brand); color: #fff; }
+
+.shop__toggle {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--brand);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 800;
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.bar {
+  height: 8px;
+  margin: 10px 0 6px;
+  border-radius: 999px;
+  background: var(--pink-soft);
+  overflow: hidden;
+}
+
+.bar__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--pink-deep);
+  transition: width .25s ease;
+}
+
+.bar__fill.is-done { background: var(--green); }
+
+.status { font-size: 13px; font-weight: 800; }
+.status.is-ok { color: var(--green-dk); }
+.status.is-short { color: var(--brand-dark); }
+
+.shop__items { margin-top: 10px; border-top: 2px dashed var(--pink-line); padding-top: 4px; }
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 13px;
+}
+
+.item__name { overflow-wrap: anywhere; }
+.item__del {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pink-soft);
+  color: var(--brand-dark);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* ---------- New shop ---------- */
+
+.new-shop { margin-top: 12px; }
+
+.new-shop__btn {
+  width: 100%;
+  min-height: 48px;
+  border: 2px dashed var(--brand);
+  border-radius: 20px;
+  background: #fff;
+  color: var(--brand);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.new-shop__form {
+  margin-top: 10px;
+  padding: 14px;
+  border: 2px dashed var(--pink);
+  border-radius: 20px;
+  background: #fff;
+}
+
+.field__label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.new-shop__row { display: flex; gap: 8px; }
+
+.field__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--pink);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.field__input::placeholder { color: #8FA3B8; }
+
+.btn { min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; font-weight: 800; }
+.btn--new { background: var(--brand); color: #fff; }
+.btn--reset {
+  width: 100%;
+  margin-top: 12px;
+  border: 2px solid var(--pink);
+  background: #fff;
+  color: var(--brand-dark);
+}
+
+.note {
+  margin: 12px 4px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---------- Airport ---------- */
+
+.checklist__head { padding: 4px 4px 0; }
+.checklist__title { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+.checklist__sub { margin: 2px 0 10px; font-size: 13px; color: var(--muted); }
+.checklist__count { margin: 8px 0 0; font-size: 13px; font-weight: 800; color: var(--muted); }
+
+.progress {
+  height: 8px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--pink);
+  overflow: hidden;
+}
+
+.progress__bar {
+  height: 100%;
+  width: 0;
+  background: var(--brand);
+  transition: width .25s ease;
+}
+
+.card--check { margin-top: 12px; }
+
+.check-group { display: block; }
+
+.check-group__head { margin-bottom: 6px; }
+.check-group__title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.check-list { display: grid; gap: 6px; }
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 8px;
+  border: 2px solid var(--pink-line);
+  border-radius: 16px;
+  background: #fff;
+  text-align: left;
+}
+
+.check__box {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--pink-lt);
+  border-radius: 50%;
+  position: relative;
+  transition: background .15s ease, border-color .15s ease;
+}
+
+.check[aria-pressed="true"] .check__box { background: var(--brand); border-color: var(--brand); }
+
+.check[aria-pressed="true"] .check__box::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 3px;
+  width: 6px;
+  height: 11px;
+  border: solid #fff;
+  border-width: 0 2.5px 2.5px 0;
+  border-radius: 1px;
+  transform: rotate(42deg);
+}
+
+.check__label { font-size: 14px; }
+.check[aria-pressed="true"] .check__label { color: var(--muted); }
+
+/* ---------- Tab bar ---------- */
+
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: #fff;
+  border-top: 2px solid var(--pink-line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.tabbar__btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 48px;
+  min-height: 48px;
+  border: 0;
+  background: #fff;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.tabbar__btn.is-on {
+  background: var(--pink-line);
+  color: var(--brand);
+}
+
+.tabbar__ico { font-size: 15px; line-height: 1; }
+
+/* ---------- Wide screens: keep the phone layout centred ---------- */
+
+@media (min-width: 431px) {
+  .sky-head__scene svg { height: 138px; }
+}

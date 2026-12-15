@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yuki Yen ゆき</title>
+<meta name="description" content="Yen price tag to Singapore dollars, tax-free receipts and an airport checklist.">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#2F5D8A">
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Yuki Yen">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<header class="sky-head" id="skyHead">
+  <div class="sky-head__scene" aria-hidden="true">
+    <svg aria-hidden="true" width="390" height="138" viewBox="0 0 390 138">
+<path d="M150 138 L252 46 Q262 40 272 46 L374 138 Z" fill="#7FA3C7"/>
+<path d="M223 72 L252 46 Q262 40 272 46 L301 72 L287 67 L275 78 L262 68 L248 79 L237 68 Z" fill="#fff"/>
+<path d="M0 116 Q90 96 190 120 T390 112 V138 H0 Z" fill="#EEF5FB"/>
+<circle cx="344" cy="104" r="17" fill="#fff"/><circle cx="344" cy="78" r="13" fill="#fff"/>
+<path d="M332 88 Q344 95 356 88" stroke="#F27BA5" stroke-width="6" fill="none" stroke-linecap="round"/>
+<circle cx="335" cy="80" r="3" fill="#FFB3CC"/><circle cx="353" cy="80" r="3" fill="#FFB3CC"/>
+<circle cx="339" cy="75" r="2" fill="#17324D"/><circle cx="349" cy="75" r="2" fill="#17324D"/>
+<path d="M208 88 q-4 -8 0 -16 M225 86 q-4 -8 0 -16" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".85"/>
+<path d="M246 72 L216 102 M252 76 L220 104" stroke="#8A5A3C" stroke-width="3" stroke-linecap="round"/>
+<path d="M196 104 Q202 96 208 104 Q214 96 220 104 Q226 96 232 104 Q238 96 244 104 Q250 96 254 104 Z" fill="#F6D27A"/>
+<circle cx="212" cy="100" r="5" fill="#fff"/><path d="M210 100 q2 -2 4 0" stroke="#F27BA5" stroke-width="1.5" fill="none"/>
+<ellipse cx="236" cy="100" rx="7" ry="5" fill="#fff"/><circle cx="236" cy="100" r="3" fill="#F2A93B"/>
+<path d="M192 104 H258 Q256 128 225 132 Q194 128 192 104 Z" fill="#D9485F"/>
+<path d="M197 112 H253" stroke="#fff" stroke-width="3" stroke-dasharray="6 4"/>
+</svg>
+  </div>
+  <div class="sky-head__fall" aria-hidden="true">
+    <span class="flake" style="--x:6%;--d:9s;--delay:0s"></span>
+    <span class="flake flake--petal" style="--x:18%;--d:12s;--delay:-3s"></span>
+    <span class="flake" style="--x:31%;--d:11s;--delay:-6s"></span>
+    <span class="coin" style="--x:44%;--d:13s;--delay:-1s"></span>
+    <span class="flake flake--petal" style="--x:57%;--d:10s;--delay:-4s"></span>
+    <span class="coin" style="--x:69%;--d:14s;--delay:-8s"></span>
+    <span class="flake" style="--x:81%;--d:12s;--delay:-2s"></span>
+    <span class="coin" style="--x:92%;--d:11s;--delay:-5s"></span>
+  </div>
+  <div class="sky-head__content">
+    <h1 class="sky-head__title">Yuki Yen <span class="sky-head__jp">ゆき</span></h1>
+    <button type="button" class="rate-pill" id="ratePill">
+      <span class="rate-pill__text" id="ratePillText">S$1 = ¥124.47</span>
+      <span class="rate-pill__icon" aria-hidden="true">✎</span>
+    </button>
+  </div>
+</header>
+
+<main class="main" id="main">
+
+<!-- ==================== CONVERT ==================== -->
+<section class="panel is-active" data-panel="convert" id="panel-convert" role="tabpanel" aria-labelledby="tab-convert">
+
+  <div class="card card--price">
+    <div class="price__row">
+      <span class="price__label" id="priceLabel">Price tag (yen)</span>
+      <div class="price__actions">
+        <button type="button" class="pill pill--fill" id="addReceiptBtn">+ Receipt</button>
+        <button type="button" class="pill pill--ghost" id="clearPriceBtn">Clear</button>
+      </div>
+    </div>
+
+    <div class="price__yen" id="yenDisplay">¥0</div>
+
+    <div class="divider" aria-hidden="true"></div>
+
+    <span class="price__label">You pay about</span>
+
+    <div class="price__sgd" id="sgdDisplay" aria-live="polite">S$ –</div>
+
+    <div class="price__note" id="taxNote">¥0 with tax</div>
+  </div>
+
+  <div class="tax-toggle" role="group" aria-label="Tax mode">
+    <button type="button" class="tax-toggle__btn is-on" data-tax-mode="included" aria-pressed="true">税込 Tax included</button>
+    <button type="button" class="tax-toggle__btn" data-tax-mode="add10" aria-pressed="false">税抜 Add 10%</button>
+  </div>
+
+  <p class="hint is-soft" id="hintLine">Type the number on the price tag.</p>
+
+  <div class="keypad" role="group" aria-label="Numeric keypad" id="keypad">
+    <button type="button" class="key" data-key="1">1</button>
+    <button type="button" class="key" data-key="2">2</button>
+    <button type="button" class="key" data-key="3">3</button>
+    <button type="button" class="key" data-key="4">4</button>
+    <button type="button" class="key" data-key="5">5</button>
+    <button type="button" class="key" data-key="6">6</button>
+    <button type="button" class="key" data-key="7">7</button>
+    <button type="button" class="key" data-key="8">8</button>
+    <button type="button" class="key" data-key="9">9</button>
+    <button type="button" class="key key--alt" data-key="00">00</button>
+    <button type="button" class="key" data-key="0">0</button>
+    <button type="button" class="key key--ghost" data-key="back" aria-label="Delete">⌫</button>
+  </div>
+
+</section>
+
+<!-- ==================== RECEIPTS ==================== -->
+<section class="panel" data-panel="receipts" id="panel-receipts" role="tabpanel" aria-labelledby="tab-receipts" hidden>
+
+  <div class="card card--refund">
+    <div class="refund__main">
+      <div class="refund__title" id="refundAmount">S$0.00</div>
+      <div class="refund__caption">Refund owed to you so far</div>
+      <div class="refund__sub" id="refundYen">¥0 from shops that reached ¥5,000</div>
+    </div>
+    <svg class="refund__art" aria-hidden="true" viewBox="0 0 96 96">
+      <ellipse cx="48" cy="70" rx="34" ry="9" fill="#F6D27A"/>
+      <ellipse cx="48" cy="64" rx="26" ry="7" fill="#EEF5FB"/>
+      <rect x="28" y="38" width="18" height="14" rx="4" fill="#D9485F"/>
+      <rect x="30" y="34" width="14" height="8" rx="3" fill="#F27BA5"/>
+      <rect x="50" y="36" width="20" height="12" rx="5" fill="#F6A08A"/>
+      <rect x="52" y="32" width="16" height="8" rx="3" fill="#F6D27A"/>
+      <circle cx="72" cy="58" r="9" fill="#F6C343" stroke="#8A5A3C" stroke-width="2"/>
+      <path d="M69 58 h6 M72 55 v6" stroke="#8A5A3C" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <div class="shop-list" id="shopList"></div>
+
+  <div class="new-shop">
+    <button type="button" class="new-shop__btn" id="newShopBtn">+ New shop</button>
+    <div class="new-shop__form" id="newShopForm" hidden>
+      <label class="field__label" for="shopNameInput">Shop name</label>
+      <div class="new-shop__row">
+        <input class="field__input" id="shopNameInput" type="text" inputmode="text" autocomplete="off" autocapitalize="words" placeholder="Shop name" maxlength="24" spellcheck="false">
+        <button type="button" class="btn btn--new" id="saveShopBtn">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="note">The ¥5,000 minimum counts per shop, per day. Estimates use 10% of the before-tax price. Some shops charge a fee.</p>
+
+</section>
+
+<!-- ==================== AIRPORT ==================== -->
+<section class="panel" data-panel="airport" id="panel-airport" role="tabpanel" aria-labelledby="tab-airport" hidden>
+
+  <div class="checklist__head">
+    <h2 class="checklist__title">Tax refund checklist</h2>
+    <p class="checklist__sub">Do this before you get to the queue.</p>
+    <div class="progress" aria-hidden="true"><div class="progress__bar" id="airportBar"></div></div>
+    <p class="checklist__count" id="airportCount">0 of 11 done</p>
+  </div>
+
+  <div class="card card--check">
+    <div class="check-group" role="group" aria-labelledby="grpShop">
+      <div class="check-group__head"><span class="check-group__title" id="grpShop">At the shop</span></div>
+      <div class="check-list">
+        <button type="button" class="check" data-key="shop-passport" aria-pressed="false">
+          <span class="check__box" aria-hidden="true"></span><span class="check__label">Bring your physical passport. Photos and copies are refused.</span>
+        </button>
+        <button type="button" class="check" data-key="shop-minimum" aria-pressed="false">
+          <span class="check__box" aria-hidden="true"></span><span class="check__label">Spend ¥5,000+ before tax at one shop, on one day.</span>
+        </button>
+        <button type="button" class="check" data-key="shop-register" aria-pressed="false">
+          <span class="check__box" aria-hidden="true"></span><span class="check__label">Ask which refund methods the shop offers, and register yours.</span>
+        </button>
+        <button type="button" class="check" data-key="shop-separate" aria-pressed="false">
+          <span class="check__box" aria-hidden="true"></span><span class="check__label">Pay separately for snacks or cosmetics you will use in Japan.</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card--check">
+    <div class="check-group" role="group" aria-labelledby="grpFly">
+      <div class="check-group__head"><span class="check-group__title" id="grpFly">Before you fly</span></div>
+      <div class="check-list">
+        <button type="button" class="check" data-key="fly-web" aria-pressed="false">
+          <span class="check__box" aria-hidden="true"></span><span class="check__label">Set up Visit Japan Web. It can skip the kiosk queue.</span>
+        </button>
+        <button type="button" class="check" data-key="fly-pack" aria-pressed="false">
+          <span class="check__box" aria-hidden="true"></span><span class="check__label">Pack every refund item and its receipt in your carry-on.</span>
+        </button>
+        <button type="button" class="check" data-key="fly-90" aria-pressed="false">
+          <span class="check__box" aria-hidden="true"></span><span class="check__label">Leave Japan within 90 days of buying.</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card--check">
+    <div class="check-group" role="group" aria-labelledby="grpAirport">
+      <div class="check-group__head"><span class="check-group__title" id="grpAirport">At the airport</span></div>
+      <div class="check-list">
+        <button type="button" class="check" data-key="air-early" aria-pressed="false">
+          <span class="check__box" aria-hidden="true"></span><span class="check__label">Arrive early. Kiosk queues can be long.</span>
+        </button>
+        <button type="button" class="check" data-key="air-scan" aria-pressed="false">
+          <span class="check__box" aria-hidden="true"></span><span class="check__label">Scan your passport at the refund kiosk before bag drop.</span>
+        </button>
+        <button type="button" class="check" data-key="air-red" aria-pressed="false">
+          <span class="check__box" aria-hidden="true"></span><span class="check__label">Red result? Show your items to customs.</span>
+        </button>
+        <button type="button" class="check" data-key="air-bag" aria-pressed="false">
+          <span class="check__box" aria-hidden="true"></span><span class="check__label">Then check in your bags.</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="btn btn--reset" id="resetChecklist">Reset checklist</button>
+
+</section>
+
+</main>
+
+<nav class="tabbar" role="tablist" aria-label="Screens">
+  <button type="button" class="tabbar__btn is-on" id="tab-convert" data-panel="convert" role="tab" aria-selected="true" aria-controls="panel-convert">
+    <span class="tabbar__ico" aria-hidden="true">¥</span><span>Convert</span>
+  </button>
+  <button type="button" class="tabbar__btn" id="tab-receipts" data-panel="receipts" role="tab" aria-selected="false" aria-controls="panel-receipts">
+    <span class="tabbar__ico" aria-hidden="true">▤</span><span>Receipts</span>
+  </button>
+  <button type="button" class="tabbar__btn" id="tab-airport" data-panel="airport" role="tab" aria-selected="false" aria-controls="panel-airport">
+    <span class="tabbar__ico" aria-hidden="true">✈</span><span>Airport</span>
+  </button>
+</nav>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
