@@ -624,7 +624,7 @@ body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; ove
 }
 #panel-convert:not([hidden]) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 #panel-convert .keypad {
-  flex: 1 1 0; min-height: 200px; margin-top: auto;
+  flex: 1 1 0; min-height: 0; margin-top: auto;
   grid-template-rows: repeat(4, minmax(44px, 72px)); align-content: end;
 }
 #panel-convert .key { height: auto; min-height: 44px; font-size: clamp(20px, 5.6vw, 26px); }
@@ -689,4 +689,14 @@ body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; ove
   .tax-toggle__btn { min-height: 44px; }
   #panel-convert .hint { display: none; }
   #panel-convert .keypad { gap: 6px; grid-template-rows: repeat(4, minmax(44px, 1fr)); }
+}
+
+/* ---------- Short screens with a home bar (iPhone Duo front screen) ---------- */
+@media (max-height: 700px) {
+  .price__label--pay { display: none; }
+  .price__row .pill { min-height: 40px; }
+  .divider { margin: 4px 0; }
+  .tax-toggle { margin-top: 6px; }
+  .tax-toggle__btn { min-height: 44px; }
+  .hint { margin: 4px; }
 }
