@@ -650,3 +650,43 @@ body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; ove
   .price__sgd { font-size: 36px; }
   .price__note { margin-top: 2px; }
 }
+
+/* ---------- Wide, short screens (iPhone Duo opened, phones turned sideways) ----------
+   Price on the left, keypad on the right; header scene keeps its normal size. */
+@media (min-width: 600px) and (orientation: landscape) {
+  .sky-head {
+    background: linear-gradient(to top, var(--bg) 0 16%, var(--blue) 16%);
+  }
+  .sky-head__scene { left: auto; right: 0; height: 100%; }
+  .sky-head__scene svg { width: auto; height: 100%; aspect-ratio: 390 / 138; }
+  .main { max-width: 900px; }
+  #panel-convert:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 16px;
+  }
+  #panel-convert .card--price { grid-column: 1; grid-row: 1; }
+  #panel-convert .tax-toggle { grid-column: 1; grid-row: 2; }
+  #panel-convert .hint { grid-column: 1; grid-row: 3; align-self: start; }
+  #panel-convert .keypad {
+    grid-column: 2; grid-row: 1 / -1;
+    margin-top: 0; min-height: 0;
+    grid-template-rows: repeat(4, minmax(44px, 88px)); align-content: center;
+  }
+}
+
+/* ---------- Very short screens (a phone turned sideways) ---------- */
+@media (max-height: 430px) {
+  .sky-head { height: calc(64px + env(safe-area-inset-top, 0px)); }
+  .sky-head__content { display: flex; align-items: center; gap: 12px; padding: 10px 16px 0; }
+  .sky-head__title { font-size: 18px; margin: 0; }
+  .main { padding-top: 8px; }
+  .card--price { padding: 8px 12px; }
+  .price__yen { font-size: 24px; min-height: 28px; }
+  .price__label--pay { display: none; }
+  .price__sgd { font-size: 30px; }
+  .tax-toggle__btn { min-height: 44px; }
+  #panel-convert .hint { display: none; }
+  #panel-convert .keypad { gap: 6px; grid-template-rows: repeat(4, minmax(44px, 1fr)); }
+}
