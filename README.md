@@ -65,5 +65,3 @@ To run the tests (Node.js 18 or later):
 ```
 node --test tests/calc.test.mjs
 ```
-
-The first version was built by a local AI model (LM Studio's Bionic, running on a MacBook) from a written brief, with Claude reviewing the code and running the tests.
