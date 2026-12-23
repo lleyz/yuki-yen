@@ -3,6 +3,7 @@ import {
   DEFAULT_RATE, REFUND_MIN_YEN,
   totalYen, preTaxYen, toSGD, parseRate,
   shopSummary, totalRefundYen, formatYen, formatSGD,
+  CATEGORIES, categoryLabel, summarizeExpenses, expensesToCSV,
 } from './calc.js';
 
 const KEY = 'yuki-yen/v1';
@@ -16,10 +17,11 @@ const state = {
   activeShopId: null,
   tab: 'convert',
   checks: {},
+  expenses: [],        // { id, ts, cat, yen, sgd, rate, shopId?, shop?, pre? }
   digits: '',          // price being typed, as text
   rateText: '',        // rate being typed, as text
   editingRate: false,
-  justAdded: null,     // { yen, shopName } after a successful add
+  justAdded: null,     // { text } after a successful add
   switchedTo: null,    // shop name just picked on the Receipts tab
   expanded: new Set(),  // shop ids whose item list is open
 };
@@ -51,7 +53,21 @@ function load() {
   state.activeShopId = state.shops.some((s) => s.id === saved.activeShopId)
     ? saved.activeShopId
     : (state.shops.length ? state.shops[state.shops.length - 1].id : null);
-  if (['convert', 'receipts', 'airport'].includes(saved.tab)) state.tab = saved.tab;
+  if (['convert', 'receipts', 'expenses', 'airport'].includes(saved.tab)) state.tab = saved.tab;
+  if (Array.isArray(saved.expenses)) {
+    const cats = CATEGORIES.map((c) => c.id);
+    state.expenses = saved.expenses
+      .filter((e) => e && Number.isFinite(Number(e.ts)) && Number.isFinite(Number(e.yen)) && Number(e.yen) > 0)
+      .map((e, i) => ({
+        id: String(e.id ?? `e${i}`),
+        ts: Number(e.ts),
+        cat: cats.includes(e.cat) ? e.cat : 'other',
+        yen: Math.round(Number(e.yen)),
+        sgd: Number.isFinite(Number(e.sgd)) ? Number(e.sgd) : 0,
+        rate: Number.isFinite(Number(e.rate)) ? Number(e.rate) : state.rate,
+        ...(e.shopId ? { shopId: String(e.shopId), shop: String(e.shop ?? ''), pre: Number(e.pre) } : {}),
+      }));
+  }
   if (saved.checks && typeof saved.checks === 'object') state.checks = { ...saved.checks };
 }
 
@@ -64,6 +80,7 @@ function save() {
       activeShopId: state.activeShopId,
       tab: state.tab,
       checks: state.checks,
+      expenses: state.expenses,
     }));
   } catch { /* storage full or blocked: the app still works for this visit */ }
 }
@@ -95,7 +112,7 @@ function activeShop() {
 
 /* ---------- tabs ---------- */
 
-const TAB_IDS = ['convert', 'receipts', 'airport'];
+const TAB_IDS = ['convert', 'receipts', 'expenses', 'airport'];
 
 function showTab(name) {
   if (!TAB_IDS.includes(name)) name = 'convert';
@@ -182,12 +199,10 @@ function hintText() {
   if (state.editingRate) {
     return 'Type the yen you got for S$1, then tap the rate button to save.';
   }
-  if (state.justAdded) {
-    return `Added ${formatYen(state.justAdded.yen)} (before tax) to ${state.justAdded.shopName} ✓`;
-  }
+  if (state.justAdded) return state.justAdded.text;
   const price = priceValue();
   if (price === 0 && state.switchedTo) {
-    return `Now adding to ${state.switchedTo}. Type a price, then tap + Receipt.`;
+    return `Now adding to ${state.switchedTo}. Type a price, tap + Add, then Tax-free shopping.`;
   }
   if (price > 0) {
     const pre = preTaxYen(price, state.taxMode);
@@ -195,7 +210,7 @@ function hintText() {
       const back = toSGD(shopSummary([pre]).refundYen, state.rate);
       return `At a tax-free shop: about ${formatSGD(back)} back at departure, before any fees.`;
     }
-    return `Tap + Receipt to add this to ${activeShop() ? activeShop().name : nextShopName()}.`;
+    return 'Tap + Add to log it as an expense or tax-free buy.';
   }
   return 'Type the number on the price tag.';
 }
@@ -224,7 +239,7 @@ function renderReceipts() {
   if (!shops.length) {
     const empty = document.createElement('p');
     empty.className = 'note';
-    empty.textContent = 'No shops yet. Add one below, or use + Receipt on the Convert tab.';
+    empty.textContent = 'No shops yet. Add one below, or tap + Add › Tax-free shopping on the Convert tab.';
     list.appendChild(empty);
     return;
   }
@@ -330,6 +345,8 @@ function renderReceipts() {
         del.setAttribute('aria-label', `Remove ${formatYen(yen)} from ${shop.name}`);
         del.addEventListener('click', () => {
           shop.items.splice(index, 1);
+          const linked = state.expenses.findIndex((e) => e.shopId === shop.id && e.pre === yen);
+          if (linked >= 0) state.expenses.splice(linked, 1);
           save();
           render();
         });
@@ -383,8 +400,8 @@ function wireConvert() {
     });
   }
 
-  const addBtn = $('#addReceiptBtn');
-  if (addBtn) addBtn.addEventListener('click', addReceipt);
+  const addBtn = $('#addBtn');
+  if (addBtn) addBtn.addEventListener('click', openSheet);
 
   for (const btn of document.querySelectorAll('[data-tax-mode]')) {
     btn.addEventListener('click', () => {
@@ -444,23 +461,270 @@ function saveRate() {
   render();
 }
 
-function addReceipt() {
+/* ---------- + Add: log an expense or a tax-free buy ---------- */
+
+let lastFocus = null;
+
+function openSheet() {
   if (state.editingRate) return;
   const price = priceValue();
-  if (price <= 0) return;
-  const yen = preTaxYen(price, state.taxMode);
+  if (price <= 0) {
+    state.justAdded = { text: 'Type a price first, then tap + Add.' };
+    render();
+    return;
+  }
+  const paid = totalYen(price, state.taxMode);
+  const title = $('#sheetTitle');
+  if (title) title.textContent = `Add ${formatYen(paid)} · ${formatSGD(toSGD(paid, state.rate))}`;
+  const sub = $('#sheetTaxFreeSub');
+  const shop = activeShop();
+  if (sub) sub.textContent = `Counts toward the refund at ${shop ? shop.name : nextShopName()}`;
+  const sheet = $('#addSheet');
+  if (!sheet) return;
+  lastFocus = document.activeElement;
+  sheet.hidden = false;
+  const first = $('#sheetTaxFree');
+  if (first) first.focus();
+}
+
+function closeSheet() {
+  const sheet = $('#addSheet');
+  if (sheet) sheet.hidden = true;
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+
+function logExpense(cat, extra = {}) {
+  const price = priceValue();
+  const paid = totalYen(price, state.taxMode);
+  const entry = {
+    id: `e${Date.now()}${Math.floor(Math.random() * 1000)}`,
+    ts: Date.now(),
+    cat,
+    yen: paid,
+    sgd: toSGD(paid, state.rate) ?? 0,
+    rate: state.rate,
+    ...extra,
+  };
+  state.expenses.push(entry);
+  return entry;
+}
+
+function addExpense(cat) {
+  if (priceValue() <= 0) { closeSheet(); return; }
+  const e = logExpense(cat);
+  state.digits = '';
+  state.justAdded = { text: `Logged ${formatYen(e.yen)} as ${categoryLabel(cat)} ✓` };
+  state.switchedTo = null;
+  save();
+  closeSheet();
+  render();
+}
+
+function addTaxFree() {
+  const price = priceValue();
+  if (price <= 0) { closeSheet(); return; }
+  const pre = preTaxYen(price, state.taxMode);
   let shop = activeShop();
   if (!shop) {
     shop = { id: `s${Date.now()}`, name: nextShopName(), date: todayKey(), items: [] };
     state.shops.push(shop);
     state.activeShopId = shop.id;
   }
-  shop.items.push(yen);
+  shop.items.push(pre);
+  logExpense('shopping', { shopId: shop.id, shop: shop.name, pre });
   state.digits = '';
-  state.justAdded = { yen, shopName: shop.name };
+  state.justAdded = { text: `Added ${formatYen(pre)} (before tax) to ${shop.name} ✓` };
   state.switchedTo = null;
   save();
+  closeSheet();
   render();
+}
+
+function wireSheet() {
+  const sheet = $('#addSheet');
+  if (!sheet) return;
+  sheet.addEventListener('click', (event) => {
+    if (event.target.closest('[data-close-sheet]')) { closeSheet(); return; }
+    const cat = event.target.closest('button[data-cat]');
+    if (cat) { addExpense(cat.dataset.cat); return; }
+    if (event.target.closest('#sheetTaxFree')) addTaxFree();
+  });
+  sheet.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeSheet();
+  });
+}
+
+/* ---------- expenses screen ---------- */
+
+function renderExpenses() {
+  const sum = summarizeExpenses(state.expenses);
+  const has = sum.count > 0;
+  const total = $('#spendTotal');
+  const sub = $('#spendSub');
+  if (total) total.textContent = formatSGD(sum.totalSgd);
+  if (sub) sub.textContent = has
+    ? `${formatYen(sum.totalYen)} · ${sum.count} ${sum.count === 1 ? 'expense' : 'expenses'} · ${sum.byDay.length} ${sum.byDay.length === 1 ? 'day' : 'days'}`
+    : '¥0 · no expenses yet';
+  const empty = $('#expEmpty');
+  if (empty) empty.hidden = has;
+  for (const id of ['#expDaysCard', '#expCatsCard', '#expActions']) {
+    const el = $(id);
+    if (el) el.hidden = !has;
+  }
+
+  // Day-by-day bars
+  const chart = $('#dayChart');
+  if (chart) {
+    chart.textContent = '';
+    const max = Math.max(1, ...sum.byDay.map((d) => d.totalYen));
+    for (const d of sum.byDay) {
+      const row = document.createElement('div');
+      row.className = 'daybar';
+      const label = document.createElement('span');
+      label.className = 'daybar__label';
+      label.textContent = shortDate(d.day);
+      const track = document.createElement('span');
+      track.className = 'daybar__track';
+      const fill = document.createElement('span');
+      fill.className = 'daybar__fill';
+      fill.style.width = `${Math.max(4, (d.totalYen / max) * 100)}%`;
+      track.appendChild(fill);
+      const val = document.createElement('span');
+      val.className = 'daybar__val';
+      val.textContent = formatSGD(d.totalSgd);
+      row.append(label, track, val);
+      row.setAttribute('aria-label', `${shortDate(d.day)}: ${formatSGD(d.totalSgd)}, ${formatYen(d.totalYen)}`);
+      chart.appendChild(row);
+    }
+  }
+
+  // Category breakdown
+  const cats = $('#catList');
+  if (cats) {
+    cats.textContent = '';
+    for (const c of sum.byCategory) {
+      const row = document.createElement('div');
+      row.className = 'catrow';
+      const dot = document.createElement('span');
+      dot.className = `cat-dot cat-dot--${c.id}`;
+      dot.setAttribute('aria-hidden', 'true');
+      const name = document.createElement('span');
+      name.className = 'catrow__name';
+      name.textContent = c.label;
+      const pct = document.createElement('span');
+      pct.className = 'catrow__pct';
+      pct.textContent = `${Math.round(c.share * 100)}%`;
+      const val = document.createElement('span');
+      val.className = 'catrow__val';
+      val.textContent = formatSGD(c.totalSgd);
+      row.append(dot, name, pct, val);
+      cats.appendChild(row);
+    }
+  }
+
+  // List, newest day first
+  const list = $('#expList');
+  if (list) {
+    list.textContent = '';
+    for (const d of sum.byDay.slice().reverse()) {
+      const card = document.createElement('div');
+      card.className = 'card card--exp';
+      const head = document.createElement('div');
+      head.className = 'expday__head';
+      const h = document.createElement('h3');
+      h.className = 'exp__h';
+      h.textContent = shortDate(d.day);
+      const t = document.createElement('span');
+      t.className = 'expday__total';
+      t.textContent = `${formatSGD(d.totalSgd)} · ${formatYen(d.totalYen)}`;
+      head.append(h, t);
+      card.appendChild(head);
+      const ul = document.createElement('ul');
+      ul.className = 'explist';
+      for (const e of d.items.slice().reverse()) {
+        const li = document.createElement('li');
+        li.className = 'exp';
+        const dot = document.createElement('span');
+        dot.className = `cat-dot cat-dot--${e.cat}`;
+        dot.setAttribute('aria-hidden', 'true');
+        const main = document.createElement('span');
+        main.className = 'exp__main';
+        const name = document.createElement('span');
+        name.className = 'exp__cat';
+        name.textContent = e.shop ? `${categoryLabel(e.cat)} · ${e.shop}` : categoryLabel(e.cat);
+        const time = document.createElement('span');
+        time.className = 'exp__time';
+        const dt = new Date(e.ts);
+        time.textContent = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}${e.shop ? ' · tax-free' : ''}`;
+        main.append(name, time);
+        const amt = document.createElement('span');
+        amt.className = 'exp__amt';
+        const y = document.createElement('span');
+        y.className = 'exp__big';
+        y.textContent = formatSGD(e.sgd);
+        const s2 = document.createElement('span');
+        s2.className = 'exp__small';
+        s2.textContent = formatYen(e.yen);
+        amt.append(y, s2);
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'item__del';
+        del.textContent = 'Remove';
+        del.setAttribute('aria-label', `Remove ${formatYen(e.yen)} ${categoryLabel(e.cat)}${e.shop ? `, also from ${e.shop}` : ''}`);
+        del.addEventListener('click', () => removeExpense(e.id));
+        li.append(dot, main, amt, del);
+        ul.appendChild(li);
+      }
+      card.appendChild(ul);
+      list.appendChild(card);
+    }
+  }
+}
+
+function removeExpense(id) {
+  const i = state.expenses.findIndex((e) => e.id === id);
+  if (i < 0) return;
+  const [e] = state.expenses.splice(i, 1);
+  if (e.shopId) {
+    // A tax-free buy also leaves its shop's refund total.
+    const shop = state.shops.find((s) => s.id === e.shopId);
+    if (shop) {
+      const k = shop.items.indexOf(e.pre);
+      if (k >= 0) shop.items.splice(k, 1);
+    }
+  }
+  save();
+  render();
+}
+
+async function exportExpenses() {
+  const csv = `\uFEFF${expensesToCSV(state.expenses)}`;
+  const d = new Date();
+  const name = `yuki-yen-expenses-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.csv`;
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  // Phones: the share sheet lets you save to Files, Drive or email it.
+  try {
+    const file = new File([blob], name, { type: 'text/csv' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'Yuki Yen expenses' });
+      return;
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function wireExpenses() {
+  const btn = $('#exportBtn');
+  if (btn) btn.addEventListener('click', exportExpenses);
 }
 
 /* ---------- receipts screen: new shop flow ---------- */
@@ -538,6 +802,7 @@ function wireTabs() {
 function render() {
   renderConvert();
   renderReceipts();
+  renderExpenses();
   renderAirport();
 }
 
@@ -552,6 +817,8 @@ function init() {
   load();
   wireConvert();
   wireReceipts();
+  wireSheet();
+  wireExpenses();
   wireAirport();
   wireTabs();
   render();

@@ -69,7 +69,7 @@
     <div class="price__row">
       <span class="price__label" id="priceLabel">Price tag (yen)</span>
       <div class="price__actions">
-        <button type="button" class="pill pill--fill" id="addReceiptBtn">+ Receipt</button>
+        <button type="button" class="pill pill--fill" id="addBtn" aria-haspopup="dialog">+ Add</button>
         <button type="button" class="pill pill--ghost" id="clearPriceBtn">Clear</button>
       </div>
     </div>
@@ -105,6 +105,27 @@
     <button type="button" class="key key--alt" data-key="00">00</button>
     <button type="button" class="key" data-key="0">0</button>
     <button type="button" class="key key--ghost" data-key="back" aria-label="Delete">⌫</button>
+  </div>
+
+<div class="sheet" id="addSheet" hidden>
+    <div class="sheet__backdrop" data-close-sheet></div>
+    <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <p class="sheet__title" id="sheetTitle">Add ¥0</p>
+      <button type="button" class="sheet__taxfree" id="sheetTaxFree">
+        <span class="sheet__taxfree-main">Tax-free shopping</span>
+        <span class="sheet__taxfree-sub" id="sheetTaxFreeSub">Counts toward the refund at Shop 1</span>
+      </button>
+      <p class="sheet__label">Or log it as</p>
+      <div class="sheet__cats" id="sheetCats">
+        <button type="button" class="cat-btn" data-cat="food"><span class="cat-dot cat-dot--food" aria-hidden="true"></span>Food</button>
+        <button type="button" class="cat-btn" data-cat="transport"><span class="cat-dot cat-dot--transport" aria-hidden="true"></span>Transport</button>
+        <button type="button" class="cat-btn" data-cat="shopping"><span class="cat-dot cat-dot--shopping" aria-hidden="true"></span>Shopping</button>
+        <button type="button" class="cat-btn" data-cat="stay"><span class="cat-dot cat-dot--stay" aria-hidden="true"></span>Stay</button>
+        <button type="button" class="cat-btn" data-cat="fun"><span class="cat-dot cat-dot--fun" aria-hidden="true"></span>Fun</button>
+        <button type="button" class="cat-btn" data-cat="other"><span class="cat-dot cat-dot--other" aria-hidden="true"></span>Other</button>
+      </div>
+      <button type="button" class="sheet__cancel" data-close-sheet>Cancel</button>
+    </div>
   </div>
 
 </section>
@@ -144,6 +165,36 @@
   </div>
 
   <p class="note">The ¥5,000 minimum counts per shop, per day. Estimates use 10% of the before-tax price. Some shops charge a fee.</p>
+
+</section>
+
+<!-- ==================== EXPENSES ==================== -->
+<section class="panel" data-panel="expenses" id="panel-expenses" role="tabpanel" aria-labelledby="tab-expenses" hidden>
+
+  <div class="card card--spend">
+    <div class="spend__title" id="spendTotal">S$0.00</div>
+    <div class="spend__caption">Spent so far on this trip</div>
+    <div class="spend__sub" id="spendSub">¥0 · no expenses yet</div>
+  </div>
+
+  <p class="note" id="expEmpty">No expenses yet. Type a price on the Convert tab and tap <b>+ Add</b>.</p>
+
+  <div class="card card--exp" id="expDaysCard" hidden>
+    <h3 class="exp__h">By day</h3>
+    <div class="daychart" id="dayChart"></div>
+  </div>
+
+  <div class="card card--exp" id="expCatsCard" hidden>
+    <h3 class="exp__h">By category</h3>
+    <div class="catlist" id="catList"></div>
+  </div>
+
+  <div id="expList"></div>
+
+  <div class="exp-actions" id="expActions" hidden>
+    <button type="button" class="btn btn--export" id="exportBtn">Export to spreadsheet</button>
+    <p class="note">Downloads a CSV file that opens in Excel, Numbers or Google Sheets. S$ amounts use the rate you had when you logged each one.</p>
+  </div>
 
 </section>
 
@@ -226,6 +277,9 @@
   </button>
   <button type="button" class="tabbar__btn" id="tab-receipts" data-panel="receipts" role="tab" aria-selected="false" aria-controls="panel-receipts">
     <span class="tabbar__ico" aria-hidden="true">▤</span><span>Receipts</span>
+  </button>
+  <button type="button" class="tabbar__btn" id="tab-expenses" data-panel="expenses" role="tab" aria-selected="false" aria-controls="panel-expenses">
+    <span class="tabbar__ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6.5"/><path d="M8 1.5V8h6.5" stroke-linejoin="round"/></svg></span><span>Expenses</span>
   </button>
   <button type="button" class="tabbar__btn" id="tab-airport" data-panel="airport" role="tab" aria-selected="false" aria-controls="panel-airport">
     <span class="tabbar__ico" aria-hidden="true">✓</span><span>Checklist</span>

@@ -79,3 +79,89 @@ export function formatSGD(n) {
   const sign = value < 0 ? '-' : '';
   return `${sign}S$${Math.abs(value).toFixed(2)}`;
 }
+
+// ---------- Expenses ----------
+// An expense is { ts, cat, yen, sgd, rate, shop? }:
+// ts = time logged (ms), yen = amount paid incl. tax, sgd = S$ at the rate used then.
+
+export const CATEGORIES = [
+  { id: 'food', label: 'Food' },
+  { id: 'transport', label: 'Transport' },
+  { id: 'shopping', label: 'Shopping' },
+  { id: 'stay', label: 'Stay' },
+  { id: 'fun', label: 'Fun' },
+  { id: 'other', label: 'Other' },
+];
+
+export function categoryLabel(id) {
+  const c = CATEGORIES.find((x) => x.id === id);
+  return c ? c.label : 'Other';
+}
+
+// Local calendar day, zero-padded: "2026-12-23".
+export function dayKey(ts) {
+  const d = new Date(ts);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+const cents = (n) => Math.round(Number(n) * 100);
+const fromCents = (c) => Math.round(c) / 100;
+
+export function summarizeExpenses(list) {
+  const items = Array.isArray(list) ? list : [];
+  let yen = 0;
+  let sgdCents = 0;
+  const days = new Map();
+  const cats = new Map();
+  for (const e of items) {
+    yen += e.yen;
+    sgdCents += cents(e.sgd);
+    const k = dayKey(e.ts);
+    if (!days.has(k)) days.set(k, { day: k, totalYen: 0, sgdCents: 0, items: [] });
+    const d = days.get(k);
+    d.totalYen += e.yen;
+    d.sgdCents += cents(e.sgd);
+    d.items.push(e);
+    const c = CATEGORIES.some((x) => x.id === e.cat) ? e.cat : 'other';
+    if (!cats.has(c)) cats.set(c, { id: c, label: categoryLabel(c), totalYen: 0, sgdCents: 0 });
+    const cc = cats.get(c);
+    cc.totalYen += e.yen;
+    cc.sgdCents += cents(e.sgd);
+  }
+  const byDay = [...days.values()]
+    .sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0))
+    .map((d) => ({
+      day: d.day,
+      totalYen: d.totalYen,
+      totalSgd: fromCents(d.sgdCents),
+      items: d.items.slice().sort((a, b) => a.ts - b.ts),
+    }));
+  const byCategory = [...cats.values()]
+    .sort((a, b) => b.totalYen - a.totalYen)
+    .map((c) => ({
+      id: c.id,
+      label: c.label,
+      totalYen: c.totalYen,
+      totalSgd: fromCents(c.sgdCents),
+      share: yen > 0 ? c.totalYen / yen : 0,
+    }));
+  return { count: items.length, totalYen: yen, totalSgd: fromCents(sgdCents), byDay, byCategory };
+}
+
+function csvCell(v) {
+  const s = String(v ?? '');
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+// Spreadsheet export, oldest first. Opens in Excel, Numbers and Google Sheets.
+export function expensesToCSV(list) {
+  const rows = [['Date', 'Time', 'Category', 'Yen', 'SGD', 'Rate (yen per S$1)', 'Tax-free shop']];
+  const items = (Array.isArray(list) ? list : []).slice().sort((a, b) => a.ts - b.ts);
+  for (const e of items) {
+    const d = new Date(e.ts);
+    const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    rows.push([dayKey(e.ts), time, categoryLabel(e.cat), e.yen, Number(e.sgd).toFixed(2), e.rate, e.shop || '']);
+  }
+  return rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+}

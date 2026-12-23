@@ -20,7 +20,9 @@ Mental maths at the till is the hardest part of shopping in Japan. Is ¥5,980 a 
 - **Type the price, see S$.** Tap in the yen on the tag and the Singapore-dollar price shows as you type. ¥5,980 is S$48.04 at the default rate.
 - **Use your own rate.** Tap the rate at the top and enter the yen you actually got for S$1 from your card or money changer.
 - **Handles before-tax tags.** Most Japanese tags include tax (税込). For the few that show the price before tax (税抜), tap **Add 10%**.
-- **Tracks tax-free shopping.** Add each item to a shop and see how close you are to the **¥5,000 before-tax minimum** for a tax refund, plus the refund you're owed in S$.
+- **Tracks tax-free shopping.** Tap **+ Add › Tax-free shopping** to add an item to a shop and see how close you are to the **¥5,000 before-tax minimum** for a tax refund, plus the refund you're owed in S$.
+- **Tracks trip spending.** Tap **+ Add** and pick Food, Transport, Shopping, Stay, Fun or Other. The Expenses tab shows your total in S$, spending day by day and by category. Tax-free buys count automatically.
+- **Export to a spreadsheet.** Download all your expenses as a CSV file that opens in Excel, Numbers or Google Sheets.
 - **Refund checklist.** Eleven steps from the shop to the airport kiosk, for Japan's refund system for purchases from 1 November 2026.
 - **Works offline.** Open it once with internet and it keeps working in airplane mode.
 
@@ -37,9 +39,9 @@ It then opens full screen from its own icon. The app also shows these steps in a
 
 ## Privacy
 
-Your prices, shops, rate and checklist are saved **only on your phone**. The app has no sign-up, no analytics and no trackers, and it never sends your data anywhere. The only network requests are to load the app's own files from this site.
+Your prices, expenses, shops, rate and checklist are saved **only on your phone**. The app has no sign-up, no analytics and no trackers, and it never sends your data anywhere. The only network requests are to load the app's own files from this site.
 
-Because nothing syncs, deleting the app or clearing your browser data also erases your saved shops.
+Because nothing syncs, deleting the app or clearing your browser data also erases your saved shops and expenses. Export your expenses first if you want to keep them.
 
 ## Good to know
 
@@ -53,15 +55,16 @@ Plain HTML, CSS and JavaScript, with no frameworks and no build step. It's hoste
 
 | File | What it holds |
 |---|---|
-| `index.html` | The three screens: Convert, Receipts and Checklist |
+| `index.html` | The four screens: Convert, Receipts, Expenses and Checklist |
 | `styles.css` | The snowy theme and the layouts for different phone sizes |
 | `app.js` | Screens, keypad and saving to the phone |
-| `calc.js` | The money maths: tax, conversion and refunds |
+| `calc.js` | The money maths: tax, conversion, refunds and expense totals |
 | `sw.js` | Offline support |
-| `tests/calc.test.mjs` | 11 checks on the maths |
+| `tests/calc.test.mjs` | 11 checks on conversion, tax and refunds |
+| `tests/expenses.test.mjs` | 6 checks on expense totals and the export |
 
 To run the tests (Node.js 18 or later):
 
 ```
-node --test tests/calc.test.mjs
+node --test tests/calc.test.mjs tests/expenses.test.mjs
 ```
